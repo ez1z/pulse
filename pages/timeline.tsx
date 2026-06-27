@@ -25,6 +25,52 @@ interface Props {
   items: TimelineItem[];
 }
 
+function TimelineGroups({ items }: { items: TimelineItem[] }) {
+  const grouped = items.reduce<Record<string, TimelineItem[]>>((acc, item) => {
+    const key = format(new Date(item.date), "MMMM yyyy");
+    (acc[key] ??= []).push(item);
+    return acc;
+  }, {});
+
+  return (
+    <div className="space-y-8">
+      {Object.entries(grouped).map(([month, monthItems]) => (
+        <div key={month}>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {month}
+          </p>
+          <ol className="relative space-y-1 border-l border-border pl-6">
+            {monthItems.map((item) => {
+              const meta = SIGNAL_META[item.type];
+              return (
+                <li key={item.id} className="relative py-3">
+                  <span className="absolute -left-[31px] flex h-5 w-5 items-center justify-center rounded-full border border-border bg-card text-muted-foreground">
+                    <meta.icon className="h-3 w-3" aria-hidden />
+                  </span>
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {format(new Date(item.date), "MMM d, yyyy")}
+                    <span className="mx-1.5 opacity-40">·</span>
+                    {meta.label}
+                  </p>
+                  <p className="mt-0.5 text-sm font-medium">{item.title}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {item.amount != null && (
+                      <span className="text-xs font-medium tabular-nums">
+                        {formatAmount(item.amount, item.currency)}
+                      </span>
+                    )}
+                    <ReasonChip reason={item.reason} className="max-w-[20rem]" />
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Timeline({ user, items }: Props) {
   return (
     <>
@@ -44,30 +90,7 @@ export default function Timeline({ user, items }: Props) {
             description="As Pulse detects deadlines, interviews, exams and trips, they'll appear here as a timeline."
           />
         ) : (
-          <ol className="relative space-y-1 border-l border-border pl-6">
-            {items.map((item) => {
-              const meta = SIGNAL_META[item.type];
-              return (
-                <li key={item.id} className="relative py-3">
-                  <span className="absolute -left-[31px] flex h-5 w-5 items-center justify-center rounded-full border border-border bg-card text-muted-foreground">
-                    <meta.icon className="h-3 w-3" />
-                  </span>
-                  <p className="text-2xs uppercase tracking-wide text-muted-foreground tabular-nums">
-                    {format(new Date(item.date), "MMM d, yyyy")} · {meta.label}
-                  </p>
-                  <p className="mt-0.5 text-sm font-medium">{item.title}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    {item.amount != null && (
-                      <span className="text-2xs font-medium tabular-nums">
-                        {formatAmount(item.amount, item.currency)}
-                      </span>
-                    )}
-                    <ReasonChip reason={item.reason} className="max-w-[20rem]" />
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <TimelineGroups items={items} />
         )}
       </AppShell>
     </>

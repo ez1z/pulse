@@ -4,7 +4,6 @@ import { useRouter } from "next/router";
 import { signIn } from "next-auth/react";
 import {
   ShieldCheck,
-  Sparkles,
   Search,
   CalendarClock,
   Lock,
@@ -95,16 +94,15 @@ export default function Landing() {
 
         <main className="mx-auto max-w-5xl px-6">
           {/* Hero */}
-          <section className="py-16 sm:py-24">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-2xs text-muted-foreground">
-                <Sparkles className="h-3 w-3" />
+          <section className="py-16 sm:py-24 xl:py-32">
+            <div className="max-w-2xl xl:max-w-3xl">
+              <span className="inline-flex items-center rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
                 An attention layer for your inbox
               </span>
-              <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">
+              <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl xl:text-6xl">
                 What do you need to pay attention to today?
               </h1>
-              <p className="mt-4 text-lg text-muted-foreground">
+              <p className="mt-4 text-lg text-muted-foreground xl:text-xl">
                 Pulse connects to your Gmail (read-only) and quietly organizes it —
                 surfacing deadlines, payments, and important updates so nothing slips
                 through the noise.
@@ -115,7 +113,7 @@ export default function Landing() {
                   <span>{errorMsg}</span>
                 </div>
               )}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Button
                   size="md"
                   onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
@@ -123,7 +121,7 @@ export default function Landing() {
                   <GoogleMark />
                   Continue with Google
                 </Button>
-                <span className="inline-flex items-center gap-1.5 text-2xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Lock className="h-3 w-3" />
                   Read-only access. We never send email on your behalf.
                 </span>
@@ -132,19 +130,27 @@ export default function Landing() {
           </section>
 
           {/* Features */}
-          <section className="grid gap-4 pb-24 sm:grid-cols-3">
+          <section className="grid gap-4 sm:grid-cols-3">
             {FEATURES.map((f) => (
               <div
                 key={f.title}
-                className="rounded-lg border border-border bg-card p-5"
+                className="rounded-lg border border-border bg-card p-5 xl:p-6"
               >
                 <f.icon className="h-5 w-5 text-accent" />
-                <h3 className="mt-3 text-sm font-semibold">{f.title}</h3>
+                <h3 className="mt-3 text-sm font-semibold xl:text-base">{f.title}</h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">{f.body}</p>
               </div>
             ))}
           </section>
         </main>
+
+        <footer className="mx-auto flex max-w-5xl items-center justify-between px-6 py-8 mt-16 border-t border-border">
+          <span className="text-xs text-muted-foreground">© {new Date().getFullYear()} Pulse</span>
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Gmail read-only · we never send on your behalf
+          </span>
+        </footer>
       </div>
     </>
   );

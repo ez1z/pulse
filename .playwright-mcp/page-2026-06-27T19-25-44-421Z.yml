@@ -1,0 +1,99 @@
+- generic [ref=e4]:
+  - link "Skip to content" [ref=e5] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=e6]:
+    - link "P Pulse" [ref=e8] [cursor=pointer]:
+      - /url: /dashboard
+      - generic [ref=e9]: P
+      - generic [ref=e10]: Pulse
+    - navigation "Main navigation" [ref=e11]:
+      - link "Today" [ref=e12] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e13]
+        - text: Today
+      - link "Search" [ref=e18] [cursor=pointer]:
+        - /url: /search
+        - img [ref=e19]
+        - text: Search
+      - link "Timeline" [ref=e22] [cursor=pointer]:
+        - /url: /timeline
+        - img [ref=e23]
+        - text: Timeline
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - img [ref=e30]
+          - text: Read-only Gmail access
+        - button "Toggle theme" [ref=e33] [cursor=pointer]:
+          - img [ref=e34]
+      - generic [ref=e36]:
+        - generic [ref=e37]:
+          - paragraph [ref=e38]: Tab Qwerty
+          - paragraph [ref=e39]: tabqwerty54321@gmail.com
+        - button "Sign out" [ref=e40] [cursor=pointer]:
+          - img [ref=e41]
+  - main [ref=e45]:
+    - generic [ref=e46]:
+      - generic [ref=e47]:
+        - paragraph [ref=e48]: Sunday, June 28
+        - heading "Good morning, Tab" [level=1] [ref=e49]
+        - paragraph [ref=e50]: Here's what needs your attention today.
+      - generic [ref=e51]:
+        - generic [ref=e52]:
+          - img [ref=e53]
+          - text: Still organizing older emails in the background…
+        - generic [ref=e55]:
+          - generic [ref=e57]:
+            - img [ref=e59]
+            - generic [ref=e62]:
+              - paragraph [ref=e63]: "25"
+              - paragraph [ref=e64]: Tracked
+          - generic [ref=e66]:
+            - img [ref=e68]
+            - generic [ref=e71]:
+              - paragraph [ref=e72]: "9"
+              - paragraph [ref=e73]: Unread
+          - generic [ref=e75]:
+            - img [ref=e77]
+            - generic [ref=e81]:
+              - paragraph [ref=e82]: "3"
+              - paragraph [ref=e83]: Open items
+        - generic [ref=e84]:
+          - generic [ref=e85]:
+            - heading "Coming up" [level=2] [ref=e86]
+            - generic [ref=e87]: Deadlines, payments & events
+          - generic [ref=e90]:
+            - img [ref=e92]
+            - generic [ref=e94]:
+              - paragraph [ref=e96]: We finally built the thing!
+              - generic [ref=e97]:
+                - generic [ref=e98]: Event
+                - generic "Mentions \"webinar\" · date Jun 15, 2026" [ref=e99]:
+                  - img [ref=e100]
+                  - generic [ref=e102]: Mentions "webinar" · date Jun 15, 2026
+            - generic [ref=e103]: 13d overdue
+        - generic [ref=e104]:
+          - generic [ref=e105]:
+            - heading "Needs attention" [level=2] [ref=e106]
+            - generic [ref=e107]: Important recent emails
+          - generic [ref=e110]:
+            - img [ref=e112]
+            - paragraph [ref=e115]: A calm inbox
+            - paragraph [ref=e116]: No high-priority emails right now. We'll surface things here as they arrive.
+        - generic [ref=e117]:
+          - generic [ref=e118]:
+            - heading "By category" [level=2] [ref=e119]
+            - generic [ref=e120]: Last 30 days
+          - generic [ref=e122]:
+            - link "Personal 15" [ref=e123] [cursor=pointer]:
+              - /url: /search?category=PERSONAL
+              - generic [ref=e125]: Personal
+              - generic [ref=e126]: "15"
+            - link "Promotions 9" [ref=e127] [cursor=pointer]:
+              - /url: /search?category=PROMOTIONS
+              - generic [ref=e129]: Promotions
+              - generic [ref=e130]: "9"
+            - link "Other 1" [ref=e131] [cursor=pointer]:
+              - /url: /search?category=OTHER
+              - generic [ref=e133]: Other
+              - generic [ref=e134]: "1"

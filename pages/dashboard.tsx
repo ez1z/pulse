@@ -1,5 +1,6 @@
 import type { GetServerSidePropsContext } from "next";
 import Head from "next/head";
+import Link from "next/link";
 import { format } from "date-fns";
 import { Bell, Inbox, CalendarClock, Sparkles } from "lucide-react";
 import { getAuthSession } from "@/lib/auth";
@@ -85,7 +86,7 @@ function DashboardBody({
       <Card>
         <CardHeader>
           <CardTitle>Coming up</CardTitle>
-          <span className="text-2xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             Deadlines, payments & events
           </span>
         </CardHeader>
@@ -96,6 +97,7 @@ function DashboardBody({
                 icon={CalendarClock}
                 title="Nothing on the horizon"
                 description="No upcoming deadlines, payments, or events were detected. You're clear."
+                className="border-0 py-8"
               />
             </div>
           ) : (
@@ -111,7 +113,7 @@ function DashboardBody({
       <Card>
         <CardHeader>
           <CardTitle>Needs attention</CardTitle>
-          <span className="text-2xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             Important recent emails
           </span>
         </CardHeader>
@@ -122,6 +124,7 @@ function DashboardBody({
                 icon={Inbox}
                 title="A calm inbox"
                 description="No high-priority emails right now. We'll surface things here as they arrive."
+                className="border-0 py-8"
               />
             </div>
           ) : (
@@ -139,23 +142,24 @@ function DashboardBody({
         <Card>
           <CardHeader>
             <CardTitle>By category</CardTitle>
-            <span className="text-2xs text-muted-foreground">Last 30 days</span>
+            <span className="text-xs text-muted-foreground">Last 30 days</span>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
               {data.categoryCounts.map(({ category, count }) => {
                 const meta = CATEGORY_META[category];
                 return (
-                  <div
+                  <Link
                     key={category}
-                    className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-2xs"
+                    href={`/search?category=${category}`}
+                    className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs transition-colors hover:border-foreground/30 hover:bg-muted/50"
                   >
                     <span className={`h-2 w-2 rounded-full ${meta.dot}`} />
                     <span className="font-medium">{meta.label}</span>
                     <span className="tabular-nums text-muted-foreground">
                       {count}
                     </span>
-                  </div>
+                  </Link>
                 );
               })}
             </div>

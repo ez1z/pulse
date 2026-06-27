@@ -114,3 +114,11 @@ body {
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--border)) transparent;
 }
+
+/* Scale up proportionally on high-res / wide displays. */
+@media (min-width: 1440px) {
+  html { font-size: 17px; }
+}
+@media (min-width: 1920px) {
+  html { font-size: 18px; }
+}

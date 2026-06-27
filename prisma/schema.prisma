@@ -32,6 +32,7 @@ model User {
   reminders     Reminder[]
   projects      Project[]
   notifications Notification[]
+  telegram      TelegramAccount?
 }
 
 // Stores OAuth tokens. The Google account row holds the Gmail access/refresh
@@ -234,6 +235,33 @@ model Project {
 
   @@unique([userId, key])
   @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Telegram bot
+// ---------------------------------------------------------------------------
+
+// Links a Pulse user to a Telegram chat. The bot delivers the daily digest and
+// answers /today, /reminders, /signals, /search. Linking is a one-time
+// handshake: the web app mints a short-lived `linkCode`, the user sends it to
+// the bot via a t.me deep link, and the webhook binds `chatId` to the account.
+model TelegramAccount {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  chatId    String? @unique // Telegram chat id, set once linked
+  username  String?
+  firstName String?
+
+  linkCode          String?   @unique
+  linkCodeExpiresAt DateTime?
+
+  dailyDigest Boolean   @default(true)
+  linkedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 enum NotificationStatus {

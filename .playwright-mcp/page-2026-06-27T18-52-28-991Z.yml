@@ -1,0 +1,39 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e4]:
+    - banner [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]: P
+        - generic [ref=e8]: Pulse
+      - button "Toggle theme" [ref=e9] [cursor=pointer]:
+        - img [ref=e10]
+    - main [ref=e12]:
+      - generic [ref=e14]:
+        - generic [ref=e15]: An attention layer for your inbox
+        - heading "What do you need to pay attention to today?" [level=1] [ref=e16]
+        - paragraph [ref=e17]: Pulse connects to your Gmail (read-only) and quietly organizes it — surfacing deadlines, payments, and important updates so nothing slips through the noise.
+        - generic [ref=e18]:
+          - button "Continue with Google" [ref=e19] [cursor=pointer]:
+            - img [ref=e20]
+            - text: Continue with Google
+          - generic [ref=e25]:
+            - img [ref=e26]
+            - text: Read-only access. We never send email on your behalf.
+      - generic [ref=e29]:
+        - generic [ref=e30]:
+          - img [ref=e31]
+          - heading "Never miss what matters" [level=3] [ref=e35]
+          - paragraph [ref=e36]: Deadlines, payments, interviews and appointments are detected automatically and surfaced before they pass.
+        - generic [ref=e37]:
+          - img [ref=e38]
+          - heading "Find anything, fast" [level=3] [ref=e41]
+          - paragraph [ref=e42]: Search across everything you've received — by sender, topic, or content — in one quiet place.
+        - generic [ref=e43]:
+          - img [ref=e44]
+          - heading "Transparent by design" [level=3] [ref=e47]
+          - paragraph [ref=e48]: Every item shows why it's important. No black boxes, no guessing.
+    - contentinfo [ref=e49]:
+      - generic [ref=e50]: © 2026 Pulse
+      - generic [ref=e51]:
+        - img [ref=e52]
+        - text: Gmail read-only · we never send on your behalf
+  - alert [ref=e55]

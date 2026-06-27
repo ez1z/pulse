@@ -1,0 +1,55 @@
+- generic [ref=e4]:
+  - link "Skip to content" [ref=e5] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=e6]:
+    - link "P Pulse" [ref=e8] [cursor=pointer]:
+      - /url: /dashboard
+      - generic [ref=e9]: P
+      - generic [ref=e10]: Pulse
+    - navigation "Main navigation" [ref=e11]:
+      - link "Today" [ref=e12] [cursor=pointer]:
+        - /url: /dashboard
+        - img [ref=e13]
+        - text: Today
+      - link "Search" [ref=e18] [cursor=pointer]:
+        - /url: /search
+        - img [ref=e19]
+        - text: Search
+      - link "Timeline" [ref=e22] [cursor=pointer]:
+        - /url: /timeline
+        - img [ref=e23]
+        - text: Timeline
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - img [ref=e30]
+          - text: Read-only Gmail access
+        - button "Toggle theme" [ref=e33] [cursor=pointer]:
+          - img [ref=e34]
+      - generic [ref=e36]:
+        - generic [ref=e37]:
+          - paragraph [ref=e38]: Tab Qwerty
+          - paragraph [ref=e39]: tabqwerty54321@gmail.com
+        - button "Sign out" [ref=e40] [cursor=pointer]:
+          - img [ref=e41]
+  - main [ref=e45]:
+    - generic [ref=e46]:
+      - heading "Timeline" [level=1] [ref=e47]
+      - paragraph [ref=e48]: Important moments extracted from your inbox.
+      - generic [ref=e50]:
+        - paragraph [ref=e51]: June 2026
+        - list [ref=e52]:
+          - listitem [ref=e53]:
+            - img [ref=e55]
+            - paragraph [ref=e57]: Jun 15, 2026·Event
+            - paragraph [ref=e58]: We finally built the thing!
+            - generic "Mentions \"webinar\" · date Jun 15, 2026" [ref=e60]:
+              - img [ref=e61]
+              - generic [ref=e63]: Mentions "webinar" · date Jun 15, 2026
+          - listitem [ref=e64]:
+            - img [ref=e66]
+            - paragraph [ref=e68]: Jun 9, 2026·Payment
+            - paragraph [ref=e69]: Stop debating, start building.
+            - generic "Mentions \"bill\" · date Jun 9, 2026" [ref=e71]:
+              - img [ref=e72]
+              - generic [ref=e74]: Mentions "bill" · date Jun 9, 2026

@@ -1,0 +1,46 @@
+- generic [ref=e4]:
+  - link "Skip to content" [ref=e5] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e6]:
+    - banner [ref=e7]:
+      - link "P Pulse" [ref=e8] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=e9]: P
+        - generic [ref=e10]: Pulse
+      - button "Toggle theme" [ref=e11] [cursor=pointer]:
+        - img [ref=e12]
+    - main [ref=e14]:
+      - generic [ref=e15]:
+        - heading "Search" [level=1] [ref=e16]
+        - generic [ref=e17]:
+          - img [ref=e18]
+          - textbox "Search emails" [ref=e21]:
+            - /placeholder: Search by sender, subject, or content…
+        - group "Filter by category" [ref=e22]:
+          - button "Education" [ref=e23] [cursor=pointer]: Education
+          - button "Work" [ref=e25] [cursor=pointer]: Work
+          - button "Finance" [ref=e27] [cursor=pointer]: Finance
+          - button "Shopping" [ref=e29] [cursor=pointer]: Shopping
+          - button "Travel" [ref=e31] [cursor=pointer]: Travel
+          - button "Health" [ref=e33] [cursor=pointer]: Health
+          - button "Personal" [ref=e35] [cursor=pointer]: Personal
+          - button "Receipts" [ref=e37] [cursor=pointer]: Receipts
+          - button "Promotions" [ref=e39] [cursor=pointer]: Promotions
+          - button "Other" [ref=e41] [cursor=pointer]: Other
+        - generic [ref=e44]:
+          - img [ref=e46]
+          - paragraph [ref=e49]: Search your inbox
+          - paragraph [ref=e50]: Find anything you've received — filter by category or type to begin.
+  - navigation "Main navigation" [ref=e51]:
+    - link "Today" [ref=e52] [cursor=pointer]:
+      - /url: /dashboard
+      - img [ref=e53]
+      - generic [ref=e58]: Today
+    - link "Search" [ref=e59] [cursor=pointer]:
+      - /url: /search
+      - img [ref=e60]
+      - generic [ref=e63]: Search
+    - link "Timeline" [ref=e64] [cursor=pointer]:
+      - /url: /timeline
+      - img [ref=e65]
+      - generic [ref=e69]: Timeline
