@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Pulse theme tokens.
+ * Light: warm-neutral paper. Dark: deep neutral ink. Single calm blue accent.
+ * Hues are deliberately low-saturation to keep the product calm and editorial.
+ */
+:root {
+  --background: 40 20% 99%;
+  --foreground: 220 18% 12%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 220 18% 12%;
+
+  --muted: 220 16% 96%;
+  --muted-foreground: 220 9% 46%;
+  --subtle: 220 20% 98%;
+
+  --border: 220 16% 90%;
+  --input: 220 16% 88%;
+  --ring: 222 47% 40%;
+
+  --primary: 220 18% 14%;
+  --primary-foreground: 40 20% 99%;
+
+  --accent: 222 47% 45%;
+  --accent-foreground: 0 0% 100%;
+  --accent-subtle: 222 60% 96%;
+
+  --success: 152 42% 36%;
+  --success-subtle: 152 45% 95%;
+  --warning: 32 80% 42%;
+  --warning-subtle: 36 90% 95%;
+  --danger: 358 62% 48%;
+  --danger-subtle: 358 80% 96%;
+
+  --shadow-color: 220 40% 20%;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: 222 18% 8%;
+  --foreground: 220 14% 92%;
+
+  --card: 222 16% 11%;
+  --card-foreground: 220 14% 92%;
+
+  --muted: 220 12% 16%;
+  --muted-foreground: 220 9% 60%;
+  --subtle: 222 14% 12%;
+
+  --border: 220 12% 20%;
+  --input: 220 12% 24%;
+  --ring: 217 70% 62%;
+
+  --primary: 220 14% 94%;
+  --primary-foreground: 222 18% 10%;
+
+  --accent: 217 75% 62%;
+  --accent-foreground: 222 18% 10%;
+  --accent-subtle: 222 40% 18%;
+
+  --success: 152 40% 50%;
+  --success-subtle: 152 30% 16%;
+  --warning: 36 80% 56%;
+  --warning-subtle: 36 40% 16%;
+  --danger: 358 68% 62%;
+  --danger-subtle: 358 40% 18%;
+
+  --shadow-color: 0 0% 0%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tabular numerals for dates / amounts. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Respect reduced motion globally. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::selection {
+  background-color: hsl(var(--accent) / 0.18);
+}
+
+/* Thin, unobtrusive scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}

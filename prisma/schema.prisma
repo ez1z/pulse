@@ -1,0 +1,256 @@
+// Pulse data model.
+// NextAuth models (User/Account/Session/VerificationToken) + Pulse domain models.
+// Premium/AI tables (Subscription, Embedding) are intentionally deferred.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------------------------------------------------------------------------
+// NextAuth
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+
+  accounts      Account[]
+  sessions      Session[]
+  emailAccounts EmailAccount[]
+  messages      Message[]
+  signals       Signal[]
+  reminders     Reminder[]
+  projects      Project[]
+  notifications Notification[]
+}
+
+// Stores OAuth tokens. The Google account row holds the Gmail access/refresh
+// tokens used by the sync engine.
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ---------------------------------------------------------------------------
+// Pulse domain
+// ---------------------------------------------------------------------------
+
+enum SyncState {
+  IDLE
+  BACKFILLING
+  INCREMENTAL
+  ERROR
+}
+
+// One connected mailbox per provider account (Gmail to start).
+model EmailAccount {
+  id            String    @id @default(cuid())
+  userId        String
+  provider      String    @default("google")
+  emailAddress  String
+  historyId     String? // Gmail history cursor for incremental sync
+  backfillCursor String? // pageToken to resume an interrupted backfill
+  syncState     SyncState @default(IDLE)
+  syncError     String?
+  backfilledAt  DateTime?
+  lastSyncedAt  DateTime?
+  createdAt     DateTime  @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([userId, emailAddress])
+  @@index([userId])
+}
+
+enum Category {
+  EDUCATION
+  WORK
+  FINANCE
+  SHOPPING
+  TRAVEL
+  HEALTH
+  PERSONAL
+  RECEIPTS
+  PROMOTIONS
+  OTHER
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  userId         String
+  emailAccountId String
+
+  gmailId      String  @unique
+  threadId     String
+  fromName     String?
+  fromEmail    String?
+  fromDomain   String?
+  toEmails     String?
+  subject      String?
+  snippet      String?
+  bodyText     String?  @db.Text
+  internalDate DateTime
+  gmailLabels  String[]
+  isUnread     Boolean  @default(false)
+
+  category        Category @default(OTHER)
+  importanceScore Int      @default(0)
+
+  // User triage state.
+  isStarred  Boolean   @default(false)
+  isArchived Boolean   @default(false)
+  snoozedUntil DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  emailAccount EmailAccount @relation(fields: [emailAccountId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  signals      Signal[]
+  reminders    Reminder[]
+
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([userId, internalDate])
+  @@index([userId, category])
+  @@index([userId, importanceScore])
+  @@index([threadId])
+  @@index([projectId])
+}
+
+enum SignalType {
+  DEADLINE
+  PAYMENT
+  INTERVIEW
+  EXAM
+  VISA
+  EVENT
+  APPOINTMENT
+}
+
+// A detected, attention-worthy item extracted from a message. Always carries a
+// human-readable `reason` so the UI can explain *why* it matters.
+model Signal {
+  id         String     @id @default(cuid())
+  userId     String
+  messageId  String
+  type       SignalType
+  title      String
+  reason     String
+  dueDate    DateTime?
+  amount     Float?
+  currency   String?
+  confidence Int        @default(50) // 0-100
+  dismissed  Boolean    @default(false)
+  createdAt  DateTime   @default(now())
+
+  message   Message    @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reminders Reminder[]
+
+  @@index([userId, dueDate])
+  @@index([userId, type])
+  @@index([messageId])
+}
+
+enum ReminderStatus {
+  SCHEDULED
+  SENT
+  DISMISSED
+}
+
+model Reminder {
+  id        String         @id @default(cuid())
+  userId    String
+  messageId String?
+  signalId  String?
+  remindAt  DateTime
+  note      String?
+  status    ReminderStatus @default(SCHEDULED)
+  createdAt DateTime       @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  signal  Signal?  @relation(fields: [signalId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, remindAt])
+}
+
+// Grouping of related threads into a topic/project (heuristic, no AI).
+model Project {
+  id        String    @id @default(cuid())
+  userId    String
+  name      String
+  key       String // derived clustering key (e.g. normalized subject/participant)
+  createdAt DateTime  @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([userId, key])
+  @@index([userId])
+}
+
+enum NotificationStatus {
+  UNREAD
+  READ
+}
+
+model Notification {
+  id        String             @id @default(cuid())
+  userId    String
+  title     String
+  body      String?
+  href      String?
+  status    NotificationStatus @default(UNREAD)
+  createdAt DateTime           @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt])
+}
