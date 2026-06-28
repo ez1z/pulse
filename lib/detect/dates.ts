@@ -90,11 +90,16 @@ export function extractDates(text: string, ref: Date): FoundDate[] {
   return found;
 }
 
-/** The earliest future-or-today date among candidates (for "due" semantics). */
+/**
+ * The earliest future-or-today date among candidates (for "due" semantics).
+ * Returns null when nothing is upcoming — we deliberately do NOT fall back to
+ * the earliest date found, which used to pin signals to arbitrary past dates
+ * (e.g. a dead webinar) and made stale items look due.
+ */
 export function earliestUpcoming(dates: FoundDate[], ref: Date): FoundDate | null {
   const refDay = startOfDay(ref).getTime();
   const upcoming = dates
     .filter((d) => startOfDay(d.date).getTime() >= refDay)
     .sort((a, b) => a.date.getTime() - b.date.getTime());
-  return upcoming[0] ?? dates.sort((a, b) => a.date.getTime() - b.date.getTime())[0] ?? null;
+  return upcoming[0] ?? null;
 }

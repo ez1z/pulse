@@ -129,6 +129,73 @@ describe("signals", () => {
   });
 });
 
+describe("noise suppression", () => {
+  it("emits no signals for promotional mail", () => {
+    const r = detect(
+      makeInput({
+        gmailLabels: ["CATEGORY_PROMOTIONS"],
+        subject: "Webinar invitation — join us!",
+        bodyText: "You're invited to our webinar on August 10, 2026. RSVP now.",
+      }),
+      NOW
+    );
+    expect(r.signals).toHaveLength(0);
+  });
+
+  it("emits no signals for the user's own sent mail and damps its score", () => {
+    const r = detect(
+      makeInput({
+        gmailLabels: ["SENT"],
+        subject: "URGENT: payment due",
+        bodyText: "Reminder, the invoice of $500 is due by August 1, 2026.",
+      }),
+      NOW
+    );
+    expect(r.signals).toHaveLength(0);
+    expect(r.importanceScore).toBeLessThan(45); // below the dashboard attention bar
+  });
+
+  it("ignores due dates that are stale relative to now", () => {
+    // Email arrived in January referencing a January deadline; by NOW (late
+    // June) it is long gone and should not fire a date-required signal.
+    const r = detect(
+      makeInput({
+        internalDate: new Date("2026-01-05T12:00:00Z"),
+        subject: "Application deadline",
+        bodyText: "The application deadline is January 20, 2026.",
+      }),
+      NOW
+    );
+    expect(r.signals.some((s) => s.type === "DEADLINE")).toBe(false);
+  });
+
+  it("collapses overlapping signals on one message to a single strongest one", () => {
+    const r = detect(
+      makeInput({
+        fromDomain: "uscis.gov",
+        subject: "Visa interview appointment",
+        bodyText:
+          "Your visa biometrics appointment is on July 10, 2026. Deadline to confirm by July 5, 2026.",
+      }),
+      NOW
+    );
+    expect(r.signals).toHaveLength(1);
+    expect(r.signals[0].type).toBe("VISA");
+  });
+
+  it("does not treat a generic marketing 'schedule a call' as an interview", () => {
+    const r = detect(
+      makeInput({
+        fromDomain: "university.example",
+        subject: "Discover our programs",
+        bodyText: "Schedule a call with an admissions counselor today!",
+      }),
+      NOW
+    );
+    expect(r.signals.some((s) => s.type === "INTERVIEW")).toBe(false);
+  });
+});
+
 describe("importance", () => {
   it("ranks an overdue payment above a promo", () => {
     const pay = detect(

@@ -14,7 +14,14 @@ export { scoreImportance } from "./importance";
  */
 export function detect(m: DetectInput, now: Date = new Date()): DetectionResult {
   const { category, reasons: catReasons } = categorize(m);
-  const signals = extractSignals(m);
+
+  // Signals are pure noise on marketing blasts and on the user's own outbound
+  // mail (Gmail tags those with SENT/DRAFT). Skip extraction entirely there.
+  const isPromotions = category === "PROMOTIONS";
+  const isOwnMail =
+    m.gmailLabels.includes("SENT") || m.gmailLabels.includes("DRAFT");
+  const signals = isPromotions || isOwnMail ? [] : extractSignals(m, now);
+
   const { score, reasons: scoreReasons } = scoreImportance(m, category, signals, now);
 
   return {

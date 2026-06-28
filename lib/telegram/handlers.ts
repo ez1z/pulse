@@ -14,9 +14,19 @@ import {
   renderSearch,
 } from "./render";
 
-/** Public URL of the Pulse web app, used in help/onboarding text. */
-const APP_URL =
-  process.env.APP_URL ?? process.env.NEXTAUTH_URL ?? "https://pulsemvp.vercel.app";
+/**
+ * Public URL of the Pulse web app, used in help/onboarding text. NEXTAUTH_URL
+ * is localhost in dev (and the bot handler runs inside the local dev server),
+ * so we never let a localhost value leak into user-facing messages — fall back
+ * to the production URL instead.
+ */
+const PRODUCTION_APP_URL = "https://pulsemvp.vercel.app";
+const APP_URL = (() => {
+  const candidate = process.env.NEXTAUTH_URL ?? PRODUCTION_APP_URL;
+  return /\blocalhost\b|127\.0\.0\.1/.test(candidate)
+    ? PRODUCTION_APP_URL
+    : candidate;
+})();
 
 export interface TelegramUpdate {
   message?: {

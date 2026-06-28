@@ -1,6 +1,29 @@
 import type { SignalType } from "@prisma/client";
 import type { DetectedSignal, DetectInput } from "./types";
 import { earliestUpcoming, extractDates } from "./dates";
+import { differenceInCalendarDays } from "date-fns";
+
+/**
+ * How many days a due date may sit in the past (relative to *now*, not the
+ * email's own date) before we consider it stale and ignore it. Matches the
+ * dashboard's "recently overdue" window.
+ */
+const STALE_GRACE_DAYS = 14;
+
+/**
+ * Priority for collapsing a message to a single signal. A visa email that
+ * mentions a payment and a deadline is one thing, not three — we keep only the
+ * most meaningful type instead of spamming overlapping rows.
+ */
+const TYPE_PRIORITY: Record<SignalType, number> = {
+  VISA: 7,
+  INTERVIEW: 6,
+  PAYMENT: 5,
+  EXAM: 4,
+  APPOINTMENT: 3,
+  DEADLINE: 2,
+  EVENT: 1,
+};
 
 /**
  * Extract attention-worthy signals from a message. Each signal carries a
@@ -21,7 +44,8 @@ interface SignalRule {
 const RULES: SignalRule[] = [
   {
     type: "INTERVIEW",
-    keywords: /\b(interview|phone screen|hiring manager|schedule a call|technical screen)\b/i,
+    // "schedule a call" removed: it's a generic marketing CTA, not a real interview.
+    keywords: /\b(interview|phone screen|hiring manager|technical screen)\b/i,
     label: "Interview",
     needsDate: false,
   },
@@ -58,7 +82,8 @@ const RULES: SignalRule[] = [
   },
   {
     type: "EVENT",
-    keywords: /\b(invitation|you'?re invited|rsvp|event|webinar|meeting|conference|save the date)\b/i,
+    // Generic "event"/"meeting" dropped: they fire on every calendar ping.
+    keywords: /\b(invitation|you'?re invited|rsvp|webinar|conference|save the date)\b/i,
     label: "Event",
     needsDate: true,
   },
@@ -84,10 +109,23 @@ function fmtDate(d: Date): string {
   });
 }
 
-export function extractSignals(m: DetectInput): DetectedSignal[] {
+export function extractSignals(
+  m: DetectInput,
+  now: Date = new Date()
+): DetectedSignal[] {
   const text = `${m.subject}\n${m.snippet}\n${m.bodyText}`;
   const dates = extractDates(text, m.internalDate);
-  const upcoming = earliestUpcoming(dates, m.internalDate);
+  const candidate = earliestUpcoming(dates, m.internalDate);
+
+  // A date is only useful if it isn't far in the *real-world* past. Relative
+  // parsing is anchored to the email's own date, so an old backfilled email can
+  // surface a date that was "upcoming" then but is long gone now.
+  const upcoming =
+    candidate &&
+    differenceInCalendarDays(now, candidate.date) <= STALE_GRACE_DAYS
+      ? candidate
+      : null;
+
   const out: DetectedSignal[] = [];
   const firedTypes = new Set<SignalType>();
 
@@ -118,7 +156,16 @@ export function extractSignals(m: DetectInput): DetectedSignal[] {
     });
   }
 
-  return out;
+  // Collapse to the single strongest signal so one email doesn't spawn several
+  // overlapping rows (e.g. VISA + DEADLINE + APPOINTMENT for one visa notice).
+  if (out.length <= 1) return out;
+  const best = out.reduce((a, b) => {
+    const pa = TYPE_PRIORITY[a.type];
+    const pb = TYPE_PRIORITY[b.type];
+    if (pb !== pa) return pb > pa ? b : a;
+    return b.confidence > a.confidence ? b : a;
+  });
+  return [best];
 }
 
 function computeConfidence(

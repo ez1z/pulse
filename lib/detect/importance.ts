@@ -81,6 +81,12 @@ export function scoreImportance(
   const isNoReply = /no[-_.]?reply|do[-_.]?not[-_.]?reply/i.test(m.fromEmail);
   if (isNoReply) score -= 4;
 
+  // Mail the user sent or drafted themselves isn't an inbox to-do. Gmail tags
+  // these with SENT/DRAFT; damp them so they don't surface as "attention".
+  if (m.gmailLabels.includes("SENT") || m.gmailLabels.includes("DRAFT")) {
+    score -= 25;
+  }
+
   return { score: clamp(score), reasons: dedupe(reasons) };
 }
 
