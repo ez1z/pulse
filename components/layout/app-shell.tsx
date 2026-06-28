@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   Search,
   CalendarClock,
+  Settings,
   LogOut,
   ShieldCheck,
 } from "lucide-react";
@@ -17,6 +18,7 @@ const NAV = [
   { href: "/dashboard", label: "Today", icon: LayoutGrid },
   { href: "/search", label: "Search", icon: Search },
   { href: "/timeline", label: "Timeline", icon: CalendarClock },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 function Logo() {

@@ -7,13 +7,16 @@ import { prisma } from "@/lib/prisma";
 import { getDashboardData } from "@/lib/dashboard";
 import { sendMessage } from "./client";
 import {
-  HELP,
-  NOT_LINKED,
+  renderHelp,
   renderToday,
   renderReminders,
   renderSignals,
   renderSearch,
 } from "./render";
+
+/** Public URL of the Pulse web app, used in help/onboarding text. */
+const APP_URL =
+  process.env.APP_URL ?? process.env.NEXTAUTH_URL ?? "https://pulsemvp.vercel.app";
 
 export interface TelegramUpdate {
   message?: {
@@ -41,8 +44,16 @@ export async function handleUpdate(update: TelegramUpdate): Promise<void> {
   const account = await prisma.telegramAccount.findUnique({
     where: { chatId: String(chatId) },
   });
+  const linked = Boolean(account?.linkedAt);
+
+  // /help works in any state and explains what to do next when unlinked.
+  if (cmd === "/help") {
+    await sendMessage(chatId, renderHelp(linked, APP_URL));
+    return;
+  }
+
   if (!account?.linkedAt) {
-    await sendMessage(chatId, NOT_LINKED);
+    await sendMessage(chatId, renderHelp(false, APP_URL));
     return;
   }
   const userId = account.userId;
@@ -136,12 +147,8 @@ export async function handleUpdate(update: TelegramUpdate): Promise<void> {
       );
       return;
     }
-    case "/help":
-    case "/start":
-      await sendMessage(chatId, HELP);
-      return;
     default:
-      await sendMessage(chatId, HELP);
+      await sendMessage(chatId, renderHelp(true, APP_URL));
       return;
   }
 }
@@ -156,7 +163,7 @@ async function handleStart(
     where: { chatId: String(chatId) },
   });
   if (!code) {
-    await sendMessage(chatId, existing?.linkedAt ? HELP : NOT_LINKED);
+    await sendMessage(chatId, renderHelp(Boolean(existing?.linkedAt), APP_URL));
     return;
   }
 
@@ -200,7 +207,7 @@ async function handleStart(
     [
       "✅ <b>Linked.</b> Pulse will keep an eye on what matters.",
       "",
-      HELP,
+      renderHelp(true, APP_URL),
     ].join("\n")
   );
 }

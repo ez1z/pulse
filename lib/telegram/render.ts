@@ -32,23 +32,53 @@ const SIGNAL_EMOJI: Record<SignalType, string> = {
   APPOINTMENT: "📌",
 };
 
-export const HELP = [
-  "<b>Pulse</b> — what matters in your inbox.",
-  "",
-  "/today — your at-a-glance brief",
-  "/reminders — upcoming deadlines &amp; payments",
-  "/signals — every open signal Pulse detected",
-  "/search &lt;query&gt; — search your mail",
-  "/digest — toggle the daily morning brief",
-  "/stop — unlink this chat",
-].join("\n");
+/**
+ * Help text, tailored to whether this chat is already linked to a Pulse
+ * account. Unlinked users get the "what is this / how to connect" walkthrough;
+ * linked users get the command reference.
+ */
+export function renderHelp(linked: boolean, appUrl: string): string {
+  const url = appUrl.replace(/\/$/, "");
+  const commands = [
+    "/today — your at-a-glance brief: deadlines, payments, and the emails that need you",
+    "/reminders — upcoming deadlines &amp; payments, soonest first",
+    "/signals — every open item Pulse detected, each with the reason it matters",
+    "/search &lt;query&gt; — search your mail, e.g. <code>/search invoice</code>",
+    "/digest — turn the daily morning brief on or off",
+    "/stop — unlink this chat (your inbox data stays in Pulse)",
+    "/help — show this message",
+  ];
 
-export const NOT_LINKED = [
-  "This chat isn't linked to a Pulse account yet.",
-  "",
-  "Open Pulse → <b>Settings → Telegram</b> to get your link, or tap the",
-  "“Connect Telegram” button there.",
-].join("\n");
+  if (linked) {
+    return [
+      "<b>Pulse</b> — what matters in your inbox, now on Telegram.",
+      "",
+      "You're connected. ✅ Here's what you can do:",
+      "",
+      ...commands,
+      "",
+      `Open the app: ${url}`,
+    ].join("\n");
+  }
+
+  return [
+    "<b>Pulse</b> — your inbox's attention manager.",
+    "",
+    "Pulse reads your Gmail (read-only) and surfaces what actually matters —",
+    "deadlines, payments, interviews, exams, visas and events — always telling",
+    "you the reason it flagged something.",
+    "",
+    "<b>This chat isn't linked to a Pulse account yet.</b> To connect:",
+    `1. Open Pulse and sign in: ${url}`,
+    "2. Go to <b>Settings → Telegram</b>",
+    "3. Tap <b>Connect Telegram</b> and open the link it gives you",
+    "",
+    "Once linked you can use:",
+    "/today · /reminders · /signals · /search · /digest",
+    "",
+    "/help — show this message",
+  ].join("\n");
+}
 
 function line(text: string): string {
   return escapeHtml(text);
