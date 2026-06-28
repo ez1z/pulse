@@ -1,15 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
-import { Mail, Loader2, AlertCircle } from "lucide-react";
+import { Mail, Loader2, AlertCircle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Phase = "idle" | "syncing" | "done" | "error";
 
 /**
- * Drives the initial backfill by polling /api/sync/start until done, then
- * refreshes the page so the dashboard renders server-side with real data.
+ * Drives the backfill by polling /api/sync/start until done, then refreshes the
+ * page so the dashboard renders server-side with real data.
+ *
+ * - `variant="card"` (default): full-page onboarding card, shown when there are
+ *   no messages yet.
+ * - `variant="inline"`: a compact banner that keeps advancing the backfill while
+ *   the user has the dashboard open, so the import resumes past the first chunk
+ *   instead of stalling once messages exist.
  */
-export function SyncOnboarding({ autoStart = true }: { autoStart?: boolean }) {
+export function SyncOnboarding({
+  autoStart = true,
+  variant = "card",
+}: {
+  autoStart?: boolean;
+  variant?: "card" | "inline";
+}) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("idle");
   const [processed, setProcessed] = useState(0);
@@ -48,6 +60,38 @@ export function SyncOnboarding({ autoStart = true }: { autoStart?: boolean }) {
   useEffect(() => {
     if (autoStart) run();
   }, [autoStart, run]);
+
+  if (variant === "inline") {
+    // Compact banner: keeps the backfill progressing in-session without taking
+    // over the dashboard. On completion `run` refreshes the page, which clears
+    // the banner once syncState flips to IDLE.
+    return (
+      <div className="flex items-center gap-2 rounded-lg border border-border bg-subtle px-4 py-2.5 text-2xs text-muted-foreground">
+        {phase === "error" ? (
+          <>
+            <AlertCircle className="h-3.5 w-3.5" />
+            <span>Couldn&apos;t finish organizing older emails.</span>
+            <button
+              onClick={run}
+              className="ml-1 font-medium text-foreground underline underline-offset-2"
+            >
+              Retry
+            </button>
+          </>
+        ) : (
+          <>
+            <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+            <span>
+              Still organizing older emails…
+              {processed > 0 && (
+                <span className="tabular-nums"> {processed} so far</span>
+              )}
+            </span>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card px-6 py-16 text-center">

@@ -2,7 +2,7 @@ import type { GetServerSidePropsContext } from "next";
 import Head from "next/head";
 import Link from "next/link";
 import { format } from "date-fns";
-import { Bell, Inbox, CalendarClock, Sparkles } from "lucide-react";
+import { Bell, Inbox, CalendarClock } from "lucide-react";
 import { getAuthSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getDashboardData, type DashboardData } from "@/lib/dashboard";
@@ -68,12 +68,7 @@ function DashboardBody({
 }) {
   return (
     <div className="space-y-6">
-      {syncing && (
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-subtle px-4 py-2.5 text-2xs text-muted-foreground">
-          <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-          Still organizing older emails in the background…
-        </div>
-      )}
+      {syncing && <SyncOnboarding variant="inline" />}
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3">
